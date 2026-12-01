@@ -1,3 +1,4 @@
+import { describe, expect, it } from "vitest";
 import { splitTranslationLines } from "../generate_csv/generate";
 
 describe("splitTranslationLines (Bug 6)", () => {

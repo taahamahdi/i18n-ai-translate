@@ -1,3 +1,4 @@
+import { describe, expect, it, vi } from "vitest";
 import ChatGPT from "../chats/chatgpt";
 import RateLimiter from "../rate_limiter";
 import type { GenerationOptions } from "../types";
@@ -6,7 +7,7 @@ import type OpenAI from "openai";
 async function sendRequest(
     generationOptions: GenerationOptions = {},
 ): Promise<Record<string, unknown>> {
-    const create = jest.fn().mockResolvedValue({
+    const create = vi.fn().mockResolvedValue({
         choices: [{ message: { content: "ok" } }],
     });
 

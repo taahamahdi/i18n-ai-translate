@@ -1,3 +1,4 @@
+import { describe, expect, it } from "vitest";
 import { buildGlossaryInstructions, loadGlossary } from "../glossary";
 import fs from "fs";
 import os from "os";

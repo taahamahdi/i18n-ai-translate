@@ -2,6 +2,10 @@
 // control what the "verifier" returns for each item and assert the
 // report structure.
 
+import type { Mock } from "vitest";
+
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
 import type { ChatParams, Model } from "../types";
 import type { ZodType, ZodTypeDef } from "zod";
 import type Engine from "../enums/engine";
@@ -13,13 +17,13 @@ type Verdict = { valid: boolean; fixedTranslation?: string; issue?: string };
 let verdicts: Map<string, Verdict> = new Map();
 
 function makeFakeChat(): {
-    startChat: jest.Mock;
-    sendMessage: jest.Mock;
-    resetChatHistory: jest.Mock;
-    rollbackLastMessage: jest.Mock;
-    signalInvalid: jest.Mock;
+    startChat: Mock;
+    sendMessage: Mock;
+    resetChatHistory: Mock;
+    rollbackLastMessage: Mock;
+    signalInvalid: Mock;
 } {
-    const sendMessage = jest.fn(
+    const sendMessage = vi.fn(
         async (
             message: string,
             format?: ZodType<any, ZodTypeDef, any>,
@@ -47,18 +51,18 @@ function makeFakeChat(): {
     );
 
     return {
-        resetChatHistory: jest.fn(),
-        rollbackLastMessage: jest.fn(),
+        resetChatHistory: vi.fn(),
+        rollbackLastMessage: vi.fn(),
         sendMessage,
-        signalInvalid: jest.fn(),
-        startChat: jest.fn(),
+        signalInvalid: vi.fn(),
+        startChat: vi.fn(),
     };
 }
 
-jest.mock("../chats/chat_factory", () => ({
+vi.mock("../chats/chat_factory", () => ({
     __esModule: true,
     default: {
-        newChat: jest.fn(
+        newChat: vi.fn(
             (
                 _engine: Engine,
                 _model: Model,
@@ -71,15 +75,15 @@ jest.mock("../chats/chat_factory", () => ({
     },
 }));
 
-jest.mock("../utils", () => {
-    const actual = jest.requireActual("../utils");
+vi.mock("../utils", async (importOriginal) => {
+    const actual = await importOriginal<typeof import("../utils")>();
     return {
         ...actual,
-        delay: jest.fn(() => Promise.resolve()),
-        printExecutionTime: jest.fn(),
-        printInfo: jest.fn(),
-        printProgress: jest.fn(),
-        printWarn: jest.fn(),
+        delay: vi.fn(() => Promise.resolve()),
+        printExecutionTime: vi.fn(),
+        printInfo: vi.fn(),
+        printProgress: vi.fn(),
+        printWarn: vi.fn(),
     };
 });
 

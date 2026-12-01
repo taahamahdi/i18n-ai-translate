@@ -39,7 +39,6 @@
   },
   "devDependencies": {
     "@types/gettext-parser": "^9.0.0",
-    "@types/jest": "^30.0.0",
     "@typescript-eslint/eslint-plugin": "^7.15.0",
     "@typescript-eslint/parser": "^7.15.0",
     "esbuild": "^0.28.1",
@@ -55,9 +54,9 @@
     "eslint-plugin-sort-imports-es6-autofix": "^0.6.0",
     "eslint-plugin-sort-keys-fix": "^1.1.2",
     "eslint-plugin-tsdoc": "^0.4.0",
-    "jest": "^30.0.4",
     "prettier": "^3.2.5",
-    "ts-jest": "^29.4.0"
+    "vitest": "4.1.12",
+    "@vitest/coverage-istanbul": "4.1.12"
   },
   "scripts": {
     "build": "npx tsc",
@@ -68,7 +67,7 @@
     "prettier": "prettier --write '**/*.{js,ts}'",
     "lint": "npx eslint --cache src/ --ext .js,.ts",
     "lint-fix": "npx eslint --fix --cache src/ --ext .js,.ts",
-    "test": "jest"
+    "test": "vitest run"
   },
   "keywords": [
     "i18n",

@@ -1,3 +1,4 @@
+import { describe, expect, it } from "vitest";
 import ChatPool from "../chat_pool";
 import Engine from "../enums/engine";
 import RateLimiter from "../rate_limiter";

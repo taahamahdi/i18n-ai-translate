@@ -1,6 +1,8 @@
 // Focused coverage for processModelArgs — exercises the per-engine
 // defaults and the --tokens-per-minute parser in isolation.
 
+import { describe, expect, it } from "vitest";
+
 import { processModelArgs } from "../cli_helpers";
 import Engine from "../enums/engine";
 
@@ -106,7 +108,7 @@ describe("processModelArgs generation options", () => {
         [{ maxOutputTokens: "0" }, /--max-output-tokens/],
         [{ maxOutputTokens: "many" }, /--max-output-tokens/],
         [{ reasoningEffort: "extreme" }, /--reasoning-effort must be one of/],
-    ])("rejects invalid values %p", (extra, error) => {
+    ])("rejects invalid values %j", (extra, error) => {
         expect(() =>
             processModelArgs({ engine: Engine.Claude, ...extra }),
         ).toThrow(error);

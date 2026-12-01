@@ -1,3 +1,4 @@
+import { describe, expect, it } from "vitest";
 import { runWithConcurrency } from "../semaphore";
 
 describe("runWithConcurrency", () => {

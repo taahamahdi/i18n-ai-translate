@@ -1,3 +1,4 @@
+import { describe, expect, it, vi } from "vitest";
 import Ollama from "../chats/ollama";
 import type { GenerationOptions, ReasoningEffort } from "../types";
 import type { Ollama as InternalOllama } from "ollama";
@@ -5,7 +6,7 @@ import type { Ollama as InternalOllama } from "ollama";
 async function sendRequest(
     generationOptions: GenerationOptions = {},
 ): Promise<Record<string, unknown>> {
-    const chatFn = jest.fn().mockResolvedValue({ message: { content: "ok" } });
+    const chatFn = vi.fn().mockResolvedValue({ message: { content: "ok" } });
     const client = { chat: chatFn } as unknown as InternalOllama;
     const chat = new Ollama(client, generationOptions);
     chat.startChat({ messages: [], model: "llama-test", options: { seed: 1 } });
@@ -28,7 +29,7 @@ describe("Ollama chat", () => {
         ["high", "high"],
         ["xhigh", "high"],
         ["max", "high"],
-    ])("maps reasoning effort %s to think %p", async (effort, think) => {
+    ])("maps reasoning effort %s to think %j", async (effort, think) => {
         const request = await sendRequest({ reasoningEffort: effort });
         expect(request.think).toBe(think);
     });

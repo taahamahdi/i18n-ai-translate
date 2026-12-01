@@ -1,3 +1,5 @@
+import type { MockedFunction } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import * as utils from "../utils";
 import {
     extractRetryAfterMs,
@@ -56,14 +58,14 @@ describe("extractRetryAfterMs", () => {
 });
 
 describe("retryWithBackoff", () => {
-    const mockedDelay = utils.delay as jest.MockedFunction<typeof utils.delay>;
+    const mockedDelay = utils.delay as MockedFunction<typeof utils.delay>;
 
     afterEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it("returns the job's value on first success", async () => {
-        const job = jest.fn(() => Promise.resolve("ok"));
+        const job = vi.fn(() => Promise.resolve("ok"));
         const result = await retryWithBackoff(job, { maxRetries: 3 });
 
         expect(result).toBe("ok");
@@ -72,7 +74,7 @@ describe("retryWithBackoff", () => {
     });
 
     it("retries transient failures up to maxRetries", async () => {
-        const job = jest
+        const job = vi
             .fn()
             .mockRejectedValueOnce(new Error("transient"))
             .mockRejectedValueOnce(new Error("transient"))
@@ -90,7 +92,7 @@ describe("retryWithBackoff", () => {
     });
 
     it("throws after exhausting retries", async () => {
-        const job = jest.fn(() => Promise.reject(new Error("nope")));
+        const job = vi.fn(() => Promise.reject(new Error("nope")));
         await expect(
             retryWithBackoff(job, { baseDelayMs: 1, maxRetries: 2 }),
         ).rejects.toThrow("nope");
@@ -103,7 +105,7 @@ describe("retryWithBackoff", () => {
             status: 429,
         });
 
-        const job = jest
+        const job = vi
             .fn()
             .mockRejectedValueOnce(err)
             .mockResolvedValueOnce("ok");
@@ -119,7 +121,7 @@ describe("retryWithBackoff", () => {
             status: 429,
         });
 
-        const job = jest
+        const job = vi
             .fn()
             .mockRejectedValueOnce(err)
             .mockResolvedValueOnce("ok");
@@ -130,14 +132,14 @@ describe("retryWithBackoff", () => {
 
     it("penalizes the shared rate limiter on 429", async () => {
         const rl = new RateLimiter(100, false);
-        const penalize = jest.spyOn(rl, "penalize");
+        const penalize = vi.spyOn(rl, "penalize");
 
         const err = Object.assign(new Error("429"), {
             headers: { "retry-after": "1" },
             status: 429,
         });
 
-        const job = jest
+        const job = vi
             .fn()
             .mockRejectedValueOnce(err)
             .mockResolvedValueOnce("ok");
@@ -152,9 +154,9 @@ describe("retryWithBackoff", () => {
 
     it("does not penalize on non-rate-limit errors", async () => {
         const rl = new RateLimiter(100, false);
-        const penalize = jest.spyOn(rl, "penalize");
+        const penalize = vi.spyOn(rl, "penalize");
 
-        const job = jest
+        const job = vi
             .fn()
             .mockRejectedValueOnce(new Error("500"))
             .mockResolvedValueOnce("ok");

@@ -1,3 +1,5 @@
+import type { MockedFunction } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type TranslationContext from "../interfaces/translation_context";
 
 const fr = (v: string): string => `${v}_fr`;
@@ -21,7 +23,7 @@ function fakeTranslateCtx(ctx: TranslationContext): Object {
 // Stubbing the CSV and JSON pipelines keeps the tests fast and
 // deterministic. End-to-end coverage of the real pipelines lives in
 // concurrency.spec.ts.
-jest.mock("../generate_json/generate", () => ({
+vi.mock("../generate_json/generate", () => ({
     __esModule: true,
     default: class GenerateTranslationJSON {
         translateJSON(ctx: TranslationContext): Object {
@@ -30,7 +32,7 @@ jest.mock("../generate_json/generate", () => ({
     },
 }));
 
-jest.mock("../generate_csv/generate", () => ({
+vi.mock("../generate_csv/generate", () => ({
     __esModule: true,
     default: (ctx: TranslationContext) => fakeTranslateCtx(ctx),
 }));
@@ -962,20 +964,20 @@ describe("PO format end-to-end (mocked pipeline)", () => {
 });
 
 describe("RateLimiter", () => {
-    const mockedDelay = utils.delay as jest.MockedFunction<typeof utils.delay>;
+    const mockedDelay = utils.delay as MockedFunction<typeof utils.delay>;
 
     const delayBetweenCallsMs = 500;
 
     afterEach(() => {
-        jest.restoreAllMocks();
-        jest.clearAllMocks();
+        vi.restoreAllMocks();
+        vi.clearAllMocks();
     });
 
     it("returns immediately when no API call has been made", async () => {
         const rl = new RateLimiter(delayBetweenCallsMs, true);
 
         // Date.now() is irrelevant here, but stub anyway for determinism.
-        jest.spyOn(Date, "now").mockReturnValue(1_000);
+        vi.spyOn(Date, "now").mockReturnValue(1_000);
 
         await rl.wait();
 
@@ -984,7 +986,7 @@ describe("RateLimiter", () => {
 
     it("returns immediately when enough time has already passed since the last call", async () => {
         const now = 10_000;
-        jest.spyOn(Date, "now").mockReturnValue(now);
+        vi.spyOn(Date, "now").mockReturnValue(now);
 
         const rl = new RateLimiter(delayBetweenCallsMs, true);
         rl.lastAPICall = now - delayBetweenCallsMs - 50; // already past the window
@@ -999,7 +1001,7 @@ describe("RateLimiter", () => {
         const timeRemaining = 125; // ms still to wait
 
         // Stub Date.now() for this test
-        jest.spyOn(Date, "now").mockReturnValue(now);
+        vi.spyOn(Date, "now").mockReturnValue(now);
 
         const rl = new RateLimiter(delayBetweenCallsMs, true);
         rl.lastAPICall = now - (delayBetweenCallsMs - timeRemaining);
@@ -1014,7 +1016,7 @@ describe("RateLimiter", () => {
         const now = 30_000;
         const timeRemaining = 200;
 
-        jest.spyOn(Date, "now").mockReturnValue(now);
+        vi.spyOn(Date, "now").mockReturnValue(now);
 
         const rl = new RateLimiter(delayBetweenCallsMs, false);
         rl.lastAPICall = now - (delayBetweenCallsMs - timeRemaining);
@@ -1026,7 +1028,7 @@ describe("RateLimiter", () => {
 
     it("acquire() spaces concurrent callers by delayBetweenCallsMs", async () => {
         const start = 100_000;
-        jest.spyOn(Date, "now").mockReturnValue(start);
+        vi.spyOn(Date, "now").mockReturnValue(start);
 
         const rl = new RateLimiter(delayBetweenCallsMs, false);
         const callers = 5;
@@ -1047,7 +1049,7 @@ describe("RateLimiter", () => {
 
     it("penalize() pushes every subsequent acquire forward", async () => {
         const start = 200_000;
-        jest.spyOn(Date, "now").mockReturnValue(start);
+        vi.spyOn(Date, "now").mockReturnValue(start);
 
         const rl = new RateLimiter(delayBetweenCallsMs, false);
         const penalty = 3_000;
@@ -1061,7 +1063,7 @@ describe("RateLimiter", () => {
 
     it("penalize() is a no-op if the proposed slot is already further out", async () => {
         const start = 300_000;
-        jest.spyOn(Date, "now").mockReturnValue(start);
+        vi.spyOn(Date, "now").mockReturnValue(start);
 
         const rl = new RateLimiter(delayBetweenCallsMs, false);
 
@@ -1079,7 +1081,7 @@ describe("RateLimiter", () => {
 
     it("no TPM cap means acquire() returns immediately regardless of tokens", async () => {
         const start = 400_000;
-        jest.spyOn(Date, "now").mockReturnValue(start);
+        vi.spyOn(Date, "now").mockReturnValue(start);
 
         const rl = new RateLimiter(0, false); // no RPM cap, no TPM cap
         await rl.acquire(1_000_000);
@@ -1089,7 +1091,7 @@ describe("RateLimiter", () => {
     it("acquire(tokens) tracks usage and sleeps when TPM cap is reached", async () => {
         const start = 500_000;
         let clock = start;
-        jest.spyOn(Date, "now").mockImplementation(() => clock);
+        vi.spyOn(Date, "now").mockImplementation(() => clock);
 
         const rl = new RateLimiter(0, false, 100);
 
@@ -1111,7 +1113,7 @@ describe("RateLimiter", () => {
 
     it("TPM window prunes entries older than 60 seconds", async () => {
         let clock = 600_000;
-        jest.spyOn(Date, "now").mockImplementation(() => clock);
+        vi.spyOn(Date, "now").mockImplementation(() => clock);
 
         const rl = new RateLimiter(0, false, 100);
         await rl.acquire(80);
@@ -1127,7 +1129,7 @@ describe("RateLimiter", () => {
     });
 
     it("a single call larger than the TPM cap fires anyway (no deadlock)", async () => {
-        jest.spyOn(Date, "now").mockReturnValue(700_000);
+        vi.spyOn(Date, "now").mockReturnValue(700_000);
         const rl = new RateLimiter(0, false, 100);
 
         // 500 tokens > 100 TPM; we can't satisfy this, but neither

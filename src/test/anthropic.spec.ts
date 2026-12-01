@@ -1,3 +1,5 @@
+import type { Mock } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import Anthropic from "../chats/anthropic";
 import RateLimiter from "../rate_limiter";
 import type { GenerationOptions } from "../types";
@@ -7,8 +9,8 @@ import type { MessageCreateParams } from "@anthropic-ai/sdk/resources";
 function makeChat(
     response: object,
     generationOptions: GenerationOptions = {},
-): { chat: Anthropic; stream: jest.Mock } {
-    const stream = jest.fn(() => ({
+): { chat: Anthropic; stream: Mock } {
+    const stream = vi.fn(() => ({
         finalMessage: () => Promise.resolve(response),
     }));
 
@@ -44,7 +46,7 @@ describe("Anthropic chat", () => {
     });
 
     it("returns an empty string and a hint when only thinking fits into max_tokens", async () => {
-        const consoleError = jest
+        const consoleError = vi
             .spyOn(console, "error")
             .mockImplementation(() => {});
 

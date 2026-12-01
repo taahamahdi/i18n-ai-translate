@@ -1,3 +1,4 @@
+import { describe, expect, it, vi } from "vitest";
 import Gemini from "../chats/gemini";
 import RateLimiter from "../rate_limiter";
 import type { GenerativeModel } from "@google/generative-ai";
@@ -5,7 +6,7 @@ import type { GenerativeModel } from "@google/generative-ai";
 function makeModel(): GenerativeModel {
     return {
         generationConfig: {},
-        startChat: jest.fn(),
+        startChat: vi.fn(),
     } as unknown as GenerativeModel;
 }
 
@@ -19,7 +20,7 @@ describe("Gemini chat", () => {
     });
 
     it("warns once that reasoning effort is not supported", () => {
-        const consoleWarn = jest
+        const consoleWarn = vi
             .spyOn(console, "warn")
             .mockImplementation(() => {});
 
